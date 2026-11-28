@@ -1,0 +1,50 @@
+{
+  "name": "1fichier",
+  "author": "nathan",
+  "title": "1fichier (compte gratuit)",
+  "description": "Télécharge les liens 1fichier.com en se connectant avec votre compte gratuit.",
+  "version": "1.0.0",
+  "homepage": "https://1fichier.com",
+  "scripts": [
+    {
+      "event": "onResolve",
+      "match": {
+        "urls": [
+          "*://1fichier.com/*",
+          "*://www.1fichier.com/*"
+        ]
+      },
+      "entry": "index.js"
+    }
+  ],
+  "settings": [
+    {
+      "name": "email",
+      "title": "E-mail du compte 1fichier",
+      "description": "Adresse e-mail utilisée pour se connecter à 1fichier.com",
+      "type": "string",
+      "value": ""
+    },
+    {
+      "name": "password",
+      "title": "Mot de passe du compte 1fichier",
+      "description": "Mot de passe du compte (stocké en clair dans la configuration de Gopeed)",
+      "type": "string",
+      "value": ""
+    },
+    {
+      "name": "filePassword",
+      "title": "Mot de passe du fichier (optionnel)",
+      "description": "Seulement si le fichier est protégé par un mot de passe",
+      "type": "string",
+      "value": ""
+    },
+    {
+      "name": "ua",
+      "title": "User-Agent",
+      "description": "User-Agent HTTP envoyé à 1fichier",
+      "type": "string",
+      "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+    }
+  ]
+}
