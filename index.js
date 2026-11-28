@@ -121,6 +121,23 @@ function normalizeUrl(url) {
   return { id: q, url: BASE + "/?" + q };
 }
 
+// Lit une réponse HTML. Si 1fichier renvoie directement le fichier (redirection suivie, téléchargement
+// direct activé...), on ne lit SURTOUT PAS le corps : charger plusieurs Go en mémoire fige Gopeed.
+function isFileResponse(resp) {
+  var ct = (resp.headers.get("content-type") || "").toLowerCase();
+  var cd = (resp.headers.get("content-disposition") || "").toLowerCase();
+  var len = parseInt(resp.headers.get("content-length") || "0", 10);
+  return /attachment/.test(cd) || (ct && !/text\/html|text\/plain|application\/xhtml/.test(ct)) || len > 5e6;
+}
+async function readHtml(resp) {
+  if (isFileResponse(resp)) {
+    log("Réponse fichier détectée (" + (resp.headers.get("content-type") || "?") + "), corps non lu");
+    try { if (resp.body && resp.body.cancel) resp.body.cancel(); } catch (e) {}
+    return { fileUrl: resp.url || null, html: "" };
+  }
+  return { fileUrl: null, html: await resp.text() };
+}
+
 function decodeHtml(s) {
   return s
     .replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
@@ -247,12 +264,15 @@ gopeed.events.onResolve(async function (ctx) {
   if (resp.status >= 300 && resp.status < 400) {
     directUrl = resp.headers.get("location");
   } else {
-    html = await resp.text();
+    var page = await readHtml(resp);
+    html = page.html;
+    if (page.fileUrl) directUrl = page.fileUrl;
     var pageInfo = infoFromPage(html);
     if (!info.name) info.name = pageInfo.name;
     if (!info.size) info.size = pageInfo.size;
-    directUrl = findDirectLink(html);
+    if (!directUrl) directUrl = findDirectLink(html);
   }
+  log("Page du fichier : HTTP " + resp.status + (directUrl ? ", lien direct trouvé" : ", envoi du formulaire"));
 
   // 2. Envoi du formulaire pour obtenir le lien
   if (!directUrl) {
@@ -277,11 +297,13 @@ gopeed.events.onResolve(async function (ctx) {
       redirect: "manual",
       credentials: "omit",
     });
+    log("Formulaire envoyé : HTTP " + resp2.status);
     if (resp2.status >= 300 && resp2.status < 400) {
       directUrl = resp2.headers.get("location");
     } else {
-      var html2 = await resp2.text();
-      directUrl = findDirectLink(html2);
+      var page2 = await readHtml(resp2);
+      var html2 = page2.html;
+      directUrl = page2.fileUrl || findDirectLink(html2);
       if (!directUrl) {
         checkPageErrors(html2);
         if (/mot de passe|password/i.test(html2) && form.hasPass) {
