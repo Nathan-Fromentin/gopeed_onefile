@@ -3,7 +3,7 @@
   "author": "nathan",
   "title": "1fichier (compte gratuit)",
   "description": "Télécharge les liens 1fichier.com en se connectant avec votre compte gratuit.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "homepage": "https://1fichier.com",
   "scripts": [
     {

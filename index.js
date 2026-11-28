@@ -174,6 +174,9 @@ function infoFromPage(html) {
   if (m) name = decodeHtml(m[1]);
   m = /(?:Taille|Size)\s*:\s*<\/td>\s*<td[^>]*>\s*(?:<[^>]+>\s*)*([^<]+)</i.exec(html);
   if (m) size = parseSize(m[1]);
+  // Nouvelle mise en page : <span class="tier-name">nom</span> <span class="tier-feat">2.62 Go</span>
+  if (!name && (m = /class\s*=\s*["']tier-name["'][^>]*>([^<]+)</i.exec(html))) name = decodeHtml(m[1]);
+  if (!size && (m = /class\s*=\s*["']tier-feat["'][^>]*>([^<]+)</i.exec(html))) size = parseSize(m[1]);
   return { name: name, size: size };
 }
 
@@ -209,8 +212,12 @@ function parseForm(html) {
   var forms = html.match(/<form\b[\s\S]*?<\/form>/gi) || [];
   for (var i = 0; i < forms.length; i++) {
     var f = forms[i];
-    if (!/name\s*=\s*["']?adz/i.test(f) && !/name\s*=\s*["']?pass\b/i.test(f)) continue;
     var openTag = /<form\b[^>]*>/i.exec(f)[0];
+    // Ancien formulaire : champ caché "adz". Nouveau (2026) : <form id="f1" method="post"> sans champ caché,
+    // le bouton "Téléchargement gratuit" (#dlw) soumet simplement le formulaire.
+    var isDlForm = /name\s*=\s*["']?adz/i.test(f) || /name\s*=\s*["']?pass\b/i.test(f) ||
+      attr(openTag, "id") === "f1" || /id\s*=\s*["']?dlw\b/i.test(f);
+    if (!isDlForm || (attr(openTag, "method") || "get").toLowerCase() !== "post") continue;
     var data = {};
     var inputs = f.match(/<input\b[^>]*>/gi) || [];
     var hasPass = false;
