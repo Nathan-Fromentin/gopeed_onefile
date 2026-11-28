@@ -3,7 +3,7 @@
   "author": "nathan",
   "title": "1fichier (compte gratuit)",
   "description": "Télécharge les liens 1fichier.com en se connectant avec votre compte gratuit.",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "homepage": "https://1fichier.com",
   "scripts": [
     {
@@ -38,6 +38,13 @@
       "description": "Seulement si le fichier est protégé par un mot de passe",
       "type": "string",
       "value": ""
+    },
+    {
+      "name": "maxWait",
+      "title": "Attente maximale (secondes)",
+      "description": "Si 1fichier impose une attente plus courte, l'extension patiente puis réessaie. Au-delà, la tâche échoue en indiquant le temps restant. Gopeed 2.x coupe les extensions après 60 s : gardez 50 s sauf avec Gopeed 1.x.",
+      "type": "number",
+      "value": 50
     },
     {
       "name": "ua",
